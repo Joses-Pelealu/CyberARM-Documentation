@@ -1,5 +1,5 @@
-# OverTheWire Bandit Level 11-onwards
-Looking to seek extra knowledge? Impressive. 
+# OverTheWire Bandit Level 11+
+Looking for extra knowledge? Impressive. 
 
 - Platform: OverTheWire.org
 - Wargame: Bandit
@@ -18,22 +18,25 @@ Obtain the password from `data.txt`, where all lowercase and uppercase letters h
 - `ssh`
 - `ls`
 - `tr`
+- `stdin`
+- `|` or `<`
 - ROT13
 
 ### Walkthrough & Why it Works
 Connect to the machine with the user `bandit11` and the password from the previous level.
 
-Apply enumeration and you'll find `data.txt`.
+Apply enumeration and you'll find `data.txt`. Try looking into it by using `cat`. You'll find a bunch of jumbled characters.
 
-This is another case where you need to decode the password inside of `data.txt`. The description gave us a hint that the lowercase and uppercase letters have been rotated by 13 positions. This is a classic letter substitution cipher called ROT13. When encoding a message, *A* becomes *N*, *B* becomes *O*, up to *M* that becomes *Z*. Then it continues, *N* becomes *A*, *O* becomes *B*, up to *Z* that becomes *M*. Same goes for lowercase letters.
+This is another case where you need to decode the password inside of `data.txt`. The description gave us a hint that the lowercase and uppercase letters have been rotated by 13 positions. This is a classic letter substitution cipher called ROT13. ROT13 is a Caesar cipher with a fixed, known shift of 13. This also means that it has no secret key, making it unsafe for encryption. When encoding a message, *A* becomes *N*, *B* becomes *O*, up to *M* that becomes *Z*. Then it continues, *N* becomes *A*, *O* becomes *B*, up to *Z* that becomes *M*. Same goes for lowercase letters.
 
-To decode ROT13 to normal, we can utilize `tr` to map the ROT13 alphabet to the normal alphabet. `tr`, which stands for translate, is a command used for translating or deleting characters. We map `N-ZA-Mn-za-m` as ROT13's alphabet back to our normal alphabet `A-Za-z` using `tr`. Try `man tr` and look for examples on how to use the command. Be careful! `tr` only reads from `stdin`, so you'll need `|` or `<`.
+To decode ROT13 to normal, we can utilize `tr` to map the ROT13 alphabet to the normal alphabet. `tr`, which stands for translate, is a command used for translating or deleting characters. We map `N-ZA-Mn-za-m`–`tr` accepts ranges like `N-Z` which means *N* to *Z*, `A-M` as *A* to *M*, followed by `n-z` and `a-m`, and here they are merged to one alphabet–as ROT13's alphabet back to our normal alphabet `A-Za-z` using `tr`. Try `man tr` and look for examples on how to use the command. Be careful! `tr` doesn't accept filename arguments. This is why `tr 'N-ZA-Mn-za-m' 'A-Za-z' data.txt` fails, and it only reads from `stdin`, so you'll need `|` or `<`. How is `<` different from `>` from the previous levels? `<` now feeds the contents of a file to a command's `stdin`. 
 
-> **Note:** ROT13 is symmetric. Since there are 26 letters in the alphabet, it's divisible by 13. This means that if you apply ROT13 twice, it'll get you right back to the original text. 
+> **Note:** ROT13 is symmetric. Since there are 26 letters in the alphabet and 13 is exactly half of 26, applying ROT13 twice gets you right back to the original text. 
 
-You should be able to put the pieces together. Don't forget which characters we're finding and which characters are used to replace.
+You should be able to put the pieces together. Normally with `tr`, the order matters. First set is the characters you're finding and the second set is what replaces them. But since ROT13 is symmetric, the order doesn't matter here.
 
-> **Important:** Just like Base64, ROT13 should **NOT** be used for encryption, because anyone can crack it. We'll get into classical ciphers in Week 2!
+
+> **Important:** Just like Base64, ROT13 should **NOT** be used for encryption, because it has no secret key and anyone can reverse it. We'll get into classical ciphers in Week 2!
 
 The password should be decoded after you run the command. Save it and exit the machine.
 
@@ -45,6 +48,7 @@ The password should be decoded after you run the command. Save it and exit the m
 2. `ls`
 3. `tr 'N-ZA-Mn-za-m' 'A-Za-z' < data.txt` or `cat data.txt | tr 'N-ZA-Mn-za-m' 'A-Za-z'`
 4. `exit`
+
 </details>
 
 ### Takeaway
